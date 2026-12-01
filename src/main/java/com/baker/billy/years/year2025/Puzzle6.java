@@ -18,8 +18,8 @@ public class Puzzle6 extends Puzzle {
      *
      * @param year The year
      */
-    public Puzzle6(int year) {
-        super(year);
+    public Puzzle6(int year, int day) {
+        super(year, day);
         cephaNumbers = new HashMap<>();
         data = new char[input.length][];
     }

@@ -8,8 +8,8 @@ public class Puzzle2 extends Puzzle {
      *
      * @param year The year
      */
-    public Puzzle2(int year) {
-        super(year);
+    public Puzzle2(int year, int day) {
+        super(year, day);
     }
 
     @Override

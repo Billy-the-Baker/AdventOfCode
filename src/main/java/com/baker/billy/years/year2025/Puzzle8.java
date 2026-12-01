@@ -20,8 +20,8 @@ public class Puzzle8 extends Puzzle {
      *
      * @param year The year
      */
-    public Puzzle8(int year) {
-        super(year);
+    public Puzzle8(int year, int day) {
+        super(year, day);
         points = new ArrayList<>();
         edges = new ArrayList<>();
         union = new HashMap<>();

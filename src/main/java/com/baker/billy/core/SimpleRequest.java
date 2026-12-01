@@ -17,8 +17,7 @@ public class SimpleRequest {
     private static String getCookieFromFile() {
         String fileName = "src/main/resources/conf/cookie.txt";
         try (BufferedReader rdr = new BufferedReader(new FileReader(fileName))) {
-            String cookie = rdr.readLine().trim();
-            return cookie;
+            return rdr.readLine().trim();
         } catch(FileNotFoundException e) {
             JOptionPane.showMessageDialog(null, "Could not find the specified file: " + fileName,
                     "File Not Found", JOptionPane.ERROR_MESSAGE);

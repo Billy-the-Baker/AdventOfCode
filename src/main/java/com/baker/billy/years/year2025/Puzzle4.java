@@ -18,8 +18,8 @@ public class Puzzle4 extends Puzzle {
      *
      * @param year The year
      */
-    public Puzzle4(int year) {
-        super(year);
+    public Puzzle4(int year, int day) {
+        super(year, day);
         constructGraph();
     }
 

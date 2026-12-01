@@ -17,8 +17,8 @@ public class Puzzle7 extends Puzzle {
      *
      * @param year The year
      */
-    public Puzzle7(int year) {
-        super(year);
+    public Puzzle7(int year, int day) {
+        super(year, day);
         paths = new HashMap<>();
         diagram = createDiagram();
     }

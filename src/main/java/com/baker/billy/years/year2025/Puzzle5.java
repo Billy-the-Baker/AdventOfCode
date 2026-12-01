@@ -17,8 +17,8 @@ public class Puzzle5 extends Puzzle {
      *
      * @param year The year
      */
-    public Puzzle5(int year) {
-        super(year);
+    public Puzzle5(int year, int day) {
+        super(year, day);
         ranges = new ArrayList<>();
     }
 
