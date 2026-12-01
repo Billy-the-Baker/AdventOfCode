@@ -18,9 +18,10 @@ public class Puzzle1 extends Puzzle {
     
     @Override
     protected void task1() {
-        Map<Integer, Long> map = Arrays.stream(input)
+        Map<Integer, Integer> map = Arrays.stream(input)
                 .map(Integer::parseInt)
-                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+                .collect(Collectors.groupingBy(Function.identity(),
+                        Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
         
         list = map.entrySet().stream()
                 .sorted(Comparator.comparingLong(Map.Entry::getValue))
