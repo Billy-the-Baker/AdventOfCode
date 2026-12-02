@@ -133,7 +133,7 @@ public abstract class Puzzle {
     private Path createInputFile(Path path, String content) throws IOException {
         if(!Files.exists(path)) {
             Files.createFile(path);
-            Files.write(path, List.of(content), StandardCharsets.UTF_8);
+            Files.writeString(path, content);
             return path;
         }
         return path;
