@@ -26,16 +26,17 @@ public class Puzzle1 extends Puzzle {
                 .sorted(Comparator.comparingLong(Map.Entry::getValue))
                 .map(Map.Entry::getKey)
                 .toList();
-        int index = list.size() - 1;
-        long result =
-                (long) list.get(index) * list.get(index - 1) * list.get(index - 2);
+        long result = list.stream()
+                .skip(list.size() - 3)
+                .reduce(1, (v1, v2) -> v1 * v2);
         System.out.println(result);
     }
 
     @Override
     protected void task2() {
-        long result =
-                (long) (list.get(0)) * (list.get(1)) * (list.get(2));
+        long result = list.stream()
+                .limit(3)
+                .reduce(1, (v1, v2) -> v1 * v2);
         System.out.println(result);
     }
 }
