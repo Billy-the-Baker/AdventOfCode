@@ -13,11 +13,12 @@ import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Optional;
+import java.util.List;
 
 public abstract class Puzzle {
     public enum Part {
@@ -47,9 +48,11 @@ public abstract class Puzzle {
     private void setup() {
         Path path = getPathToYear();
         
-        File file = retrieveDailyPuzzleInput(path);
+        //File file = retrieveDailyPuzzleInput(path);
+        path = getPuzzleInput(path);
         
-        generateInputFromFile(file);
+        //generateInputFromFile(file);
+        generateProgramInput(path);
     }
 
     /**
@@ -61,7 +64,8 @@ public abstract class Puzzle {
         String root = "src/main/resources/year/" + year;
         Path rootDirectory = Paths.get(root);
 
-        if(!Files.exists(rootDirectory)) { // Technically this isn't accurate, the program may not have access to the directory
+        // program may not have access to the directory, but it exists. Think of something else?
+        if(!Files.exists(rootDirectory)) {
             try {
                 return Files.createDirectory(rootDirectory);
             } catch (IOException e) {
@@ -85,7 +89,7 @@ public abstract class Puzzle {
             System.out.println("Retrieve input file from web");
             try {
                 var result = SimpleRequest.sendRequest("https://adventofcode.com/" + year + "/day/" + day + "/input");
-                return createInputFile(inputPath, result.body());
+                return createInputFile(inputPath, result.body()).toFile();
             } catch(IOException | InterruptedException | URISyntaxException e) {
                 JOptionPane.showMessageDialog(null, "Could not create the input file:\n" + e.getMessage(), 
                         "Error Creating Input File", JOptionPane.ERROR_MESSAGE);
@@ -96,48 +100,58 @@ public abstract class Puzzle {
     }
 
     /**
-     * Creates the puzzle input file if it doesn't exist, otherwise return the existing file
+     * Returns the path to the puzzle input file
      * 
-     * @param pathToFile the path to the input file
-     * @param content the content the file will contain
-     * @return the puzzle input file
-     * @throws IOException If an I/O error occurs
+     * @param path the path the input file should be stored in
+     * @return the path to the puzzle input file
      */
-    private File createInputFile(Path pathToFile, String content) throws IOException {
-        if(!Files.exists(pathToFile)) {
-            Files.createFile(pathToFile);
-            BufferedWriter writer = new BufferedWriter(new FileWriter(pathToFile.toString()));
-            writer.write((content.replaceFirst("[\\r\\n]+$", "")));
-            writer.flush();
-            return pathToFile.toFile();
+    private Path getPuzzleInput(Path path) {
+        Path filePath = Paths.get(path.toString() + "/day" + day + ".puz");
+        
+        if(!Files.exists(filePath)) {
+            System.out.println("Retrieve input file from web");
+            try {
+                var result = SimpleRequest.sendRequest("https://adventofcode.com/" + year + "/day/" + day + "/input");
+                return createInputFile(filePath, result.body().trim());
+            } catch(IOException | InterruptedException | URISyntaxException e) {
+                JOptionPane.showMessageDialog(null, "Could not create the input file:\n" + e.getMessage(),
+                        "Error Creating Input File", JOptionPane.ERROR_MESSAGE);
+                System.exit(1);
+            }
         }
-        return pathToFile.toFile();
+        return filePath;
     }
 
     /**
-     * Generates the puzzle input from the retrieved file
+     * Creates the puzzle input file if it doesn't exist, otherwise return the existing file
      * 
-     * @param file the puzzle input file
+     * @param path the path to the input file
+     * @param content the content the file will contain
+     * @return the path to the puzzle input
+     * @throws IOException If an I/O error occurs
      */
-    private void generateInputFromFile(File file) {
-        try(BufferedReader rdr = new BufferedReader(new FileReader(file))) {
-            ArrayList<String> rawInput = new ArrayList<>();
-            String line;
-
-            // Read all input into the initial container
-            while((line = rdr.readLine()) != null) {
-                rawInput.add(line);
-            }
-
-            input = rawInput.toArray(new String[0]);
-        } catch(FileNotFoundException e) {
-            JOptionPane.showMessageDialog(null, "Could not find the specified file: " + file.getName(),
-                    "File Not Found", JOptionPane.ERROR_MESSAGE);
-            System.exit(1);
+    private Path createInputFile(Path path, String content) throws IOException {
+        if(!Files.exists(path)) {
+            Files.createFile(path);
+            Files.write(path, List.of(content), StandardCharsets.UTF_8);
+            return path;
         }
-        catch (IOException e) {
-            JOptionPane.showMessageDialog(null, "There was an error conducting IO operations:\n" + e.getMessage(), "IOException", JOptionPane.ERROR_MESSAGE);
-            System.exit(1);
+        return path;
+    }
+
+    /**
+     * Generates the program input from the provided path to the puzzle input
+     * 
+     * @param path the path to the puzzle input
+     */
+    private void generateProgramInput(Path path) {
+        if(Files.exists(path)) {
+            try (var lines = Files.lines(path)){
+                input = lines.toArray(String[]::new);
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(null, "There was an error conducting IO operations:\n" + e.getMessage(), "IOException", JOptionPane.ERROR_MESSAGE);
+                System.exit(1);
+            }
         }
     }
 
@@ -160,7 +174,7 @@ public abstract class Puzzle {
         
         long elapsed = System.nanoTime() - start;
         System.out.println();
-        System.out.printf("Total task runtime was %fms\n", elapsed / 1000.0 / 1000.0);
+        System.out.printf("Total task runtime was %fms\n", elapsed / 1_000_000.0);
         return elapsed;
     }
 
