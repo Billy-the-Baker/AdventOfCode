@@ -3,7 +3,6 @@ package com.baker.billy.years.year2026;
 import com.baker.billy.core.Puzzle;
 
 import java.awt.Point;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
