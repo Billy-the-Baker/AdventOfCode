@@ -127,6 +127,7 @@ public class Puzzle5 extends Puzzle {
                     String.valueOf(value).replace(String.valueOf(find), String.valueOf(rep))
             );
         }
+        // Append
         return (10 * value) + Long.parseLong(button);
     }
     
