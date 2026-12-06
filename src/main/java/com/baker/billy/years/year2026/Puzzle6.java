@@ -67,6 +67,8 @@ public class Puzzle6 extends Puzzle {
         Point p2 = new Point(29, 59);
         Point p3 = new Point(56, 35);
         
+        int side = (int)Math.sqrt(map.size()) - 1;
+        
         // Find the corners
         List<Integer> corners = map.entrySet().stream()
                 .filter(e -> e.getValue().size() == 2)
@@ -74,14 +76,20 @@ public class Puzzle6 extends Puzzle {
                 .toList();
         
         // Get manhattan distances from 2 corners that are adjacent to each other
-        var d1 = bfs(map, corners.get(0));
-        var d2 = bfs(map, corners.get(1));
+        var d1 = bfs(map, corners.getFirst());
+        int arbitraryAdjacent = corners.stream()
+                .filter(i -> d1.get(i) == side)
+                .mapToInt(i -> i)
+                .limit(2)
+                .findAny()
+                .orElse(-1);
+        var d2 = bfs(map, arbitraryAdjacent);
         
         
         Map<Integer, Point> coords = new HashMap<>();
         map.keySet().forEach(k -> {
-            int x = (d1.get(k) - d2.get(k) + 40) / 2;
-            int y = (d1.get(k) + d2.get(k) - 40) / 2;
+            int x = (d1.get(k) - d2.get(k) + side) / 2;
+            int y = (d1.get(k) + d2.get(k) - side) / 2;
             
             coords.put(k, new Point(x, y));
         });
@@ -90,13 +98,40 @@ public class Puzzle6 extends Puzzle {
                 System.out.println(id + ": " + coords.get(id))
         );
         
-        // This formula is based on the chosen adjacent node to the "origin". It would change if a different one was 
-        // picked
-        int xDiff = p1.x + coords.get(1).x;
-        int yDiff = p1.y + coords.get(1).y;
-        
         Point p = coords.get(2026);
-        System.out.println((xDiff - p.x) + "," + (yDiff - p.y));
+        System.out.println(
+                transform(p, coords.get(1), coords.get(2), coords.get(3), p1, p2, p3)
+        );
+    }
+    
+    private Point transform(Point p, Point a, Point b, Point c, Point targetA, Point targetB, Point targetC) {
+        double ux = b.x - a.x;
+        double uy = b.y - a.y;
+        double vx = c.x - a.x;
+        double vy = c.y - a.y;
+        
+        double uX = targetB.x - targetA.x;
+        double uY = targetB.y - targetA.y;
+        double vX = targetC.x - targetA.x;
+        double vY = targetC.y - targetA.y;
+        
+        double det = ux * vy - vx * uy;
+        
+        double px = p.x - a.x;
+        double py = p.y - a.y;
+        
+        double alpha = (px * vy - vx * py) / det;
+        double beta = (ux * py - px * uy) / det;
+        
+        int x = (int)Math.round(
+                targetA.x + alpha * uX + beta * vX
+        );
+        
+        int y = (int)Math.round(
+                targetA.y + alpha * uY + beta * vY
+        );
+        
+        return new Point(x, y);
     }
     
     private Map<Integer, Integer> bfs(Map<Integer, Set<Integer>> grid, int source) {
