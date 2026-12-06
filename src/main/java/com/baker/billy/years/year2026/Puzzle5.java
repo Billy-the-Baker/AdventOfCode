@@ -4,6 +4,7 @@ import com.baker.billy.core.Puzzle;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
@@ -11,6 +12,7 @@ import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class Puzzle5 extends Puzzle {
     Set<String> buttons;
@@ -24,16 +26,13 @@ public class Puzzle5 extends Puzzle {
 
     @Override
     protected void task1() {
-        Pattern pattern = Pattern.compile("\\[((([/*])\\d)|(\\d)|\\d|[a-z]+|(\\d->\\d))]");
-        Matcher matcher = pattern.matcher(input[0]);
-        
-        matcher.results()
-                .map(MatchResult::group)
-                .map(s -> s.replace("[", "").replace("]", ""))
-                .forEach(s -> {
-                        buttons.add(s);
-                        nodes.add(new Node(0L, s));
-                });
+        buttons = Arrays.stream(input[0].split("\\s+"))
+                .map(s -> {
+                    s = s.replace("[", "").replace("]", "");
+                    nodes.add(new Node(0L, s));
+                    return s;
+                })
+                .collect(Collectors.toSet());
         
         buttons.forEach(second -> 
                 nodes.forEach(n ->
