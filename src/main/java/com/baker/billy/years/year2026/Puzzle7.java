@@ -12,17 +12,25 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public class Puzzle7 extends Puzzle {
-    private Map<String, Point> map;
-    private Map<String, String> instr;
+    //private Map<String, Point> map;
+    //private Map<String, String> instr;
+    private Map<String, Integer> index;
+    private int variables;
+    private double[][] matrix;
+    private int[] pivotRow;
+    
+    private static final double EPS = 1e-9;
     
     public Puzzle7(int year, int day) {
         super(year, day);
-        map = new HashMap<>();
-        instr = new HashMap<>();
+        //map = new HashMap<>();
+        //instr = new HashMap<>();
+        index =  new HashMap<>();
     }
 
     @Override
     protected void task1() {
+        /** My original solution
         Arrays.stream(input)
                 .map(s -> s.split("\\s+"))
                 .forEach(s -> {
@@ -41,13 +49,8 @@ public class Puzzle7 extends Puzzle {
                         String ins = String.join(",", s[2], s[4]);
                         instr.put(s[0], ins);
                     }
-                });
-        
-        System.out.println(findLocation("SHOVEL"));
-    }
+                });*/
 
-    @Override
-    protected void task2() {
         List<String> lines = Arrays.stream(input).toList();
 
         // Collect every location name.
@@ -68,16 +71,14 @@ public class Puzzle7 extends Puzzle {
 
         List<String> locations = new ArrayList<>(names);
 
-        Map<String, Integer> index = new HashMap<>();
-
         for (int i = 0; i < locations.size(); i++) {
             index.put(locations.get(i), i);
         }
 
-        int variables = locations.size();
+        variables = locations.size();
 
         // Last two columns hold the X and Y coordinates.
-        double[][] matrix = new double[lines.size()][variables + 2];
+        matrix = new double[lines.size()][variables + 2];
 
         // Convert each instruction into an equation.
         for (int r = 0; r < lines.size(); r++) {
@@ -118,7 +119,7 @@ public class Puzzle7 extends Puzzle {
         }
 
         // Gaussian elimination (reduced row echelon form).
-        int[] pivotRow = new int[variables];
+        pivotRow = new int[variables];
         Arrays.fill(pivotRow, -1);
 
         int row = 0;
@@ -188,9 +189,18 @@ public class Puzzle7 extends Puzzle {
                 throw new IllegalStateException("Contradictory instructions!");
             }
         }
+        
+        System.out.println("SHOVEL: " + getLocation("SHOVEL"));
+        //System.out.println(findLocation("SHOVEL"));
+    }
 
-        // Find X.
-        int xIndex = index.get("X");
+    @Override
+    protected void task2() {
+        System.out.println("X: " + getLocation("X"));
+    }
+    
+    private Point getLocation(String target) {
+        int xIndex = index.get(target);
         int xRow = pivotRow[xIndex];
 
         if (xRow == -1) {
@@ -201,24 +211,26 @@ public class Puzzle7 extends Puzzle {
         for (int c = 0; c < variables; c++) {
 
             if (pivotRow[c] == -1 &&
-                    Math.abs(matrix[xRow][c]) > epsilon) {
+                    Math.abs(matrix[xRow][c]) > EPS) {
                 throw new IllegalStateException("X is not uniquely determined.");
             }
         }
 
-        double x = matrix[xRow][variables];
-        double y = matrix[xRow][variables + 1];
-
-        System.out.printf("X = (%.0f, %.0f)%n", x, y);
+        int x = (int)matrix[xRow][variables];
+        int y = (int)matrix[xRow][variables + 1];
+        
+        return new Point(x, y);
     }
     
+    /** My original method for solving part 1
+     * 
     private Point findLocation(String target) {
         if (map.containsKey(target)) {
             return map.get(target);
         }
 
-        String todo = instr.remove(target);
-        String[] type = todo.split(",");
+        String do = instr.remove(target);
+        String[] type = do.split(",");
         if (type.length == 3) {
             // This is a from instruction
             int dx = Integer.parseInt(type[0]);
@@ -238,5 +250,5 @@ public class Puzzle7 extends Puzzle {
             map.put(target, new Point(cx, cy));
             return map.get(target);
         }
-    }
+    }*/
 }
