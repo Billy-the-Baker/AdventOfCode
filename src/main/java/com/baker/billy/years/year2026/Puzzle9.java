@@ -2,147 +2,91 @@ package com.baker.billy.years.year2026;
 
 import com.baker.billy.core.Puzzle;
 
+import java.util.Set;
+
 public class Puzzle9 extends Puzzle {
+    char[][] grid;
+
+    private static final Set<Character> RIGHT = Set.of('-', '7', 'J', '.');
+    private static final Set<Character> TOP = Set.of('|', '7', 'F', '.');
+    private static final Set<Character> LEFT = Set.of('-', 'F', 'L', '.');
+    private static final Set<Character> BOTTOM = Set.of('|', 'L', 'J', '.');
+
     public Puzzle9(int year, int day) {
         super(year, day);
     }
 
     @Override
     protected void task1() {
-        Grid grid = new Grid(input);
-        /**for(int y = 0; y < input.length; y++) {
-            for(int x = 0; x < input[y].length(); x++) {
-                grid.setByNeighborCount(x, y);
+        grid = new char[input.length][input[0].length()];
+
+        for(int y = 0; y < grid.length; y++){
+            for(int x = 0; x < grid[y].length; x++){
+                grid[y][x] = input[y].charAt(x);
             }
-        }*/
+        }
+
+        int changes = 0;
         int prev = 0;
-        do {
-            prev = grid.remainingTraces;
-            grid = grid.generate();
-        } while(grid.remainingTraces != prev);
-        System.out.println(grid);
-        System.out.println(grid.timing);
+
+        for(int y = 0; y < grid.length; y++){
+            for(int x = 0; x < grid[y].length; x++){
+                if(grid[y][x] != '.') {
+                    continue;
+                }
+                // If 2 neighbors are blocked then apply the appropriate character
+                char[] neighbors = {
+                        (inRange(x + 1, y) && RIGHT.contains(grid[y][x + 1])) ? grid[y][x + 1] : 0,
+                        (inRange(x, y - 1) && TOP.contains(grid[y - 1][x])) ? grid[y - 1][x] : 0,
+                        (inRange(x - 1, y) && LEFT.contains(grid[y][x - 1])) ? grid[y][x - 1] : 0,
+                        (inRange(x, y + 1) && BOTTOM.contains(grid[y + 1][x])) ? grid[y + 1][x] : 0
+                };
+
+                int count = 0;
+                for(char c : neighbors){
+                    if(c == 0) {
+                        count++;
+                    }
+                }
+                if(count == 2) {
+                    // There must be two connections for this trace
+                }
+                // See if there exists two characters that demand a specific connecting character and apply it
+            }
+        }
     }
 
     @Override
     protected void task2() {
-
     }
-    
-    private class Grid {
-        char[][] grid;
-        long timing;
-        int remainingTraces;
-        
-        public Grid(String[] in) {
-            grid = new char[in.length][];
-            timing = 0L;
-            remainingTraces = 0;
-            
-            for(int y = 0; y < in.length; y++) {
-                grid[y] = new char[in[y].length()];
-                for(int x = 0; x < in[y].length(); x++) {
-                    grid[y][x] = in[y].charAt(x);
-                }
+
+    private boolean isForced(int x, int y) {
+        // a cell is forced when two of its neighbors are blocked or when two of its neighbors demand a specific connector
+
+        // Case 1, two neighbors are blocked. Blocked means out-of-bounds or a connecting piece that does not allow a connection on this side
+        char[] neighbors = {
+                (inRange(x + 1, y) && RIGHT.contains(grid[y][x + 1])) ? grid[y][x + 1] : 0,
+                (inRange(x, y - 1) && TOP.contains(grid[y - 1][x])) ? grid[y - 1][x] : 0,
+                (inRange(x - 1, y) && LEFT.contains(grid[y][x - 1])) ? grid[y][x - 1] : 0,
+                (inRange(x, y + 1) && BOTTOM.contains(grid[y + 1][x])) ? grid[y + 1][x] : 0
+        };
+
+        int count = 0;
+        for(char c : neighbors){
+            if(c == 0) {
+                count++;
             }
         }
-        
-        public Grid(Grid copy) {
-            timing = 0L;
-            remainingTraces = 0;
-            grid = new char[copy.grid.length][copy.grid[0].length];
-            for(int y = 0; y < grid.length; y++) {
-                for(int x = 0; x < grid[y].length; x++) {
-                    grid[y][x] = copy.grid[y][x];
-                }
-            }
+        if(count == 2) {
+            return true;
         }
-        
-        public char getChar(int x, int y) {
-            if(inRange(x, y)) {
-                return grid[y][x];
-            }
-            return 0;
-        }
-        
-        public int getNumNeighborsOfType(int x, int y, char c) {
-            if(!inRange(x, y)) {
-                return 0;
-            }
-            
-            int count = 0;
-            // Checking order right = 1, top = 2, left = 4, bottom = 8
-            if(inRange(x + 1, y) && getChar(x + 1, y) != '#') count += 1;
-            if(inRange(x, y - 1) && getChar(x, y - 1) != '#') count += 2;
-            if(inRange(x - 1, y) && getChar(x - 1, y) != '#') count += 4;
-            if(inRange(x, y + 1) && getChar(x, y + 1) != '#') count += 8;
-            return count;
-        }
-        
-        public void setByNeighborCount(int x, int y) {
-            if(inRange(x, y)) {
-                if(getChar(x, y) == '#') {
-                    return;
-                }
-                
-                // Get neighboring chars (right, top, left, bottom)
-                
-                
-                
-                
-                int neighbors = getNumNeighborsOfType(x, y, '.');
-                switch(neighbors) {
-                    case 3  -> {grid[y][x] = 'L'; timing += 11 * positionFactor(x, y);} // L
-                    case 5  -> {grid[y][x] = '-';  timing += 11 * positionFactor(x, y);} // -
-                    case 6  -> {grid[y][x] = 'J'; timing += 11 * positionFactor(x, y);} // J
-                    case 9  -> {grid[y][x] = 'F'; timing += 11 * positionFactor(x, y);} // F
-                    case 10 -> {grid[y][x] = '|'; timing += 11 * positionFactor(x, y);} // |
-                    case 12 -> {grid[y][x] = '7'; timing += 11 * positionFactor(x, y);} // 7
-                }
-            }
-        }
-        
-        public Grid generate() {
-            Grid newGrid = new Grid(this);
-            /*
-                loop through each character
-                If there are exactly two eligible neighbors, apply the appropriate link
-                An eligible neighbor means it can connect to the piece next to it
-                
-                F can connect to - or 7 or J on the right and | or L or J on the bottom
-                - can connect to F or - or L on the left and 7 or J or - on the right
-                J can connect  to F or L or - on the left and F or | or 7 on top
-                L can connect  to | or F or 7 on top and - or J or 7 on the right
-                | can connect  to | of F or 7 on top and | or L or J on the bottom
-                7 can connect  to - or F or L on the left and | or L or J on the bottom
-                
-                For . connections:
-                    right: -, J, 7
-                    top: F, |, 7
-                    left: -, F, L
-                    bottom: J, L, |
-                
-             */
-            return null;
-        }
-        
-        public long positionFactor(int x, int y) {
-            return 1 + y + (1000L * x);
-        }
-        
-        public boolean inRange(int x, int y) {
-            return 0 <= y && y < grid.length && 0 <= x && x < grid[y].length;
-        }
-        
-        public String toString() {
-            StringBuilder sb = new StringBuilder();
-            for (char[] chars : grid) {
-                for (char character : chars) {
-                    sb.append(character).append(' ');
-                }
-                sb.append("\n");
-            }
-            return sb.toString();
-        }
+
+        // Case 2, two neighbors demand a specific connection
+
+        return false;
+    }
+
+    private boolean inRange(int x, int y) {
+        return 0 <= y && y <= grid.length && 0 <= x && x <= grid[y].length;
     }
 }
